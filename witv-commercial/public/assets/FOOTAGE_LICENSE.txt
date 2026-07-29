@@ -1,0 +1,6 @@
+Footage sources for the UMTV prototype:
+
+- Footorage free footage page: https://footorage.com/footage/
+- The source page states its footage can be used freely and released under CC0 / public domain terms.
+
+Local files in public/assets/videos/fast are compressed working copies for browser playback.

@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+dist/
+witv-commercial/public/assets/videos/*.mp4
+!witv-commercial/public/assets/videos/fast/*.mp4
+.env
+.env.*

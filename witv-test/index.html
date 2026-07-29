@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WITV Test Clip</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --yellow: #ffe100;
+        --pink: #ff5f9f;
+        --violet: #6c6ff5;
+        --ink: #06060a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #050507;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+      }
+
+      .broadcast {
+        position: relative;
+        width: min(100vw, calc(100vh * 16 / 9));
+        height: min(100vh, calc(100vw * 9 / 16));
+        overflow: hidden;
+        background: #111;
+        box-shadow:
+          inset 0 0 0 6px rgba(0, 0, 0, 0.88),
+          inset 0 0 42px rgba(0, 0, 0, 0.72),
+          0 18px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: auto;
+      }
+
+      .crt,
+      .vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .crt {
+        mix-blend-mode: soft-light;
+        opacity: 0.26;
+        background:
+          repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.13) 0,
+            rgba(255, 255, 255, 0.13) 1px,
+            rgba(0, 0, 0, 0.25) 2px,
+            rgba(0, 0, 0, 0.25) 4px
+          );
+      }
+
+      .vignette {
+        box-shadow:
+          inset 0 0 90px rgba(0, 0, 0, 0.6),
+          inset 0 0 12px rgba(255, 110, 165, 0.25);
+      }
+
+      .bug {
+        position: absolute;
+        top: 5.2%;
+        right: 5.5%;
+        width: clamp(58px, 6.1vw, 112px);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #08080a;
+        font-size: clamp(23px, 2.4vw, 45px);
+        font-weight: 800;
+        letter-spacing: 0;
+        background:
+          repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.82) 0,
+            rgba(255, 255, 255, 0.82) 7px,
+            rgba(210, 222, 235, 0.8) 8px,
+            rgba(210, 222, 235, 0.8) 12px
+          );
+        box-shadow:
+          0 -14px 0 var(--pink),
+          0 14px 0 var(--pink),
+          0 0 0 1px rgba(0, 0, 0, 0.14),
+          0 4px 20px rgba(0, 0, 0, 0.24);
+      }
+
+      .bug span {
+        transform: translateY(-1px);
+      }
+
+      .lower-third {
+        position: absolute;
+        left: 5.2%;
+        bottom: 8.6%;
+        width: min(470px, 42vw);
+        filter: drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.42));
+        transition: opacity 380ms linear, transform 380ms linear;
+      }
+
+      .lower-third.hidden {
+        opacity: 0;
+        transform: translateX(-18px);
+      }
+
+      .witv-mark {
+        position: relative;
+        display: inline-flex;
+        align-items: flex-end;
+        height: clamp(58px, 7.3vw, 130px);
+        color: transparent;
+        -webkit-text-stroke: clamp(2px, 0.2vw, 4px) #0a0a0b;
+        font-size: clamp(58px, 7vw, 128px);
+        line-height: 0.8;
+        font-weight: 1000;
+        letter-spacing: -0.08em;
+        transform: skewX(-3deg);
+        background: linear-gradient(90deg, #ffe600 0 29%, #ff5f9f 30% 52%, #706cff 53% 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+      }
+
+      .wise {
+        margin-top: 4px;
+        color: white;
+        font-size: clamp(14px, 1.55vw, 30px);
+        line-height: 1;
+        font-weight: 1000;
+        text-transform: uppercase;
+        text-shadow:
+          2px 2px 0 #111,
+          0 0 6px rgba(0, 0, 0, 0.75);
+      }
+
+      .credit-card {
+        position: relative;
+        margin-top: 8px;
+        min-height: clamp(54px, 6.3vw, 104px);
+        padding: clamp(8px, 0.85vw, 16px) clamp(74px, 6vw, 120px) clamp(8px, 0.85vw, 16px) clamp(10px, 0.95vw, 18px);
+        background: var(--yellow);
+        border-bottom: clamp(8px, 0.9vw, 16px) solid var(--pink);
+        color: #080808;
+        font-weight: 1000;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+      }
+
+      .credit-card::after {
+        content: "";
+        position: absolute;
+        right: clamp(14px, 1.1vw, 22px);
+        bottom: clamp(12px, 1.2vw, 24px);
+        width: clamp(42px, 4vw, 78px);
+        aspect-ratio: 1;
+        background: linear-gradient(135deg, #7876ff, #554ff0);
+        border: clamp(2px, 0.17vw, 4px) solid #0b0b0c;
+        box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.28);
+      }
+
+      .artist,
+      .song {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .artist {
+        font-size: clamp(18px, 1.75vw, 32px);
+        line-height: 1.02;
+        text-transform: uppercase;
+      }
+
+      .song {
+        margin-top: 2px;
+        font-size: clamp(16px, 1.5vw, 28px);
+        line-height: 1.08;
+      }
+
+      .meta {
+        display: block;
+        margin-top: 4px;
+        font-size: clamp(10px, 0.85vw, 16px);
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: 0;
+      }
+
+      .start {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.48);
+      }
+
+      .start button {
+        appearance: none;
+        border: 2px solid #f6f0d8;
+        background: #111115;
+        color: #f6f0d8;
+        padding: 14px 20px;
+        font-size: 15px;
+        font-weight: 800;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+      }
+
+      .start button:active {
+        transform: translate(2px, 2px);
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+      }
+
+      @media (max-width: 720px) {
+        .lower-third {
+          width: min(370px, 58vw);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="broadcast" aria-label="WITV test music video">
+      <canvas id="video" width="1280" height="720"></canvas>
+      <div class="crt"></div>
+      <div class="vignette"></div>
+      <div class="bug" aria-label="WITV channel bug"><span>06</span></div>
+      <section class="lower-third" id="credits" aria-label="Song credits">
+        <div class="witv-mark">WITV</div>
+        <div class="wise">Wise Television</div>
+        <div class="credit-card">
+          <span class="artist">The Signal Boys</span>
+          <span class="song">&ldquo;Static Hearts&rdquo;</span>
+          <span class="meta">Concrete Summer · WITV Records · 2026</span>
+        </div>
+      </section>
+      <div class="start" id="start">
+        <button type="button">Start WITV Test Clip</button>
+      </div>
+    </main>
+
+    <script>
+      const canvas = document.getElementById("video");
+      const ctx = canvas.getContext("2d");
+      const credits = document.getElementById("credits");
+      const startOverlay = document.getElementById("start");
+      const W = canvas.width;
+      const H = canvas.height;
+      let startTime = performance.now();
+      let started = false;
+      let audioContext;
+
+      function noise(seed) {
+        const x = Math.sin(seed * 999.13) * 43758.5453;
+        return x - Math.floor(x);
+      }
+
+      function drawBandMember(x, y, scale, phase, role) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "rgba(0,0,0,0.36)";
+        ctx.beginPath();
+        ctx.ellipse(0, 116, 54, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const sway = Math.sin(phase) * 7;
+        ctx.translate(sway, 0);
+
+        ctx.fillStyle = role === "singer" ? "#23313c" : role === "guitar" ? "#6d644f" : "#1c1c1d";
+        ctx.fillRect(-24, -2, 48, 78);
+        ctx.fillStyle = "#d8c3a2";
+        ctx.beginPath();
+        ctx.ellipse(0, -27, 17, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#5b371b";
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          ctx.fillRect(Math.cos(a) * 13 - 3, -44 + Math.sin(a) * 10, 7, 22);
+        }
+
+        ctx.strokeStyle = "#151619";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(-16, 76);
+        ctx.lineTo(-28, 124);
+        ctx.moveTo(16, 76);
+        ctx.lineTo(30, 124);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#0d0d0f";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-23, 14);
+        ctx.lineTo(-54, role === "guitar" ? 38 : 55);
+        ctx.moveTo(23, 14);
+        ctx.lineTo(54, role === "guitar" ? 28 : 55);
+        ctx.stroke();
+
+        if (role === "singer") {
+          ctx.strokeStyle = "#d7d7d7";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, -3);
+          ctx.lineTo(0, 126);
+          ctx.stroke();
+          ctx.fillStyle = "#1a1a1c";
+          ctx.beginPath();
+          ctx.ellipse(0, -12, 8, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (role === "guitar") {
+          ctx.strokeStyle = "#0b0b0d";
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.moveTo(-60, 42);
+          ctx.lineTo(60, 8);
+          ctx.stroke();
+          ctx.fillStyle = "#141416";
+          ctx.beginPath();
+          ctx.ellipse(-35, 48, 22, 28, -0.6, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = "#f0d9a5";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-34, 34);
+          ctx.lineTo(23, 13);
+          ctx.moveTo(36, 36);
+          ctx.lineTo(-17, 14);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawFrame(now) {
+        const t = (now - startTime) / 1000;
+        const beat = Math.floor(t * 2.2);
+        const cut = beat % 8 === 0 ? noise(beat) * 22 : 0;
+        const shakeX = (noise(beat + 3) - 0.5) * cut;
+        const shakeY = (noise(beat + 9) - 0.5) * cut;
+
+        ctx.save();
+        ctx.translate(shakeX, shakeY);
+
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#24436b");
+        sky.addColorStop(0.45, "#a49676");
+        sky.addColorStop(1, "#c7b28b");
+        ctx.fillStyle = sky;
+        ctx.fillRect(-40, -40, W + 80, H + 80);
+
+        ctx.fillStyle = "#47602c";
+        ctx.beginPath();
+        ctx.moveTo(-40, 250);
+        for (let x = -40; x <= W + 40; x += 80) {
+          ctx.lineTo(x, 170 + Math.sin(x * 0.009 + t * 0.22) * 30 + noise(x) * 34);
+        }
+        ctx.lineTo(W + 40, 380);
+        ctx.lineTo(-40, 380);
+        ctx.fill();
+
+        ctx.fillStyle = "#d0c5ad";
+        ctx.fillRect(796, 104, 360, 374);
+        ctx.fillStyle = "#b9ac95";
+        ctx.beginPath();
+        ctx.moveTo(770, 110);
+        ctx.lineTo(940, 18);
+        ctx.lineTo(1185, 110);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#3f403b";
+        ctx.beginPath();
+        ctx.ellipse(980, 135, 38, 30, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#978d7f";
+        ctx.fillRect(930, 250, 160, 230);
+
+        ctx.fillStyle = "#8c7d67";
+        ctx.fillRect(-40, 470, W + 80, 300);
+        ctx.strokeStyle = "rgba(50,42,34,0.38)";
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 20; i++) {
+          ctx.beginPath();
+          ctx.moveTo(-20, 495 + i * 17);
+          ctx.lineTo(W + 20, 470 + i * 25);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#111114";
+        ctx.fillRect(700, 372, 120, 68);
+        ctx.fillStyle = "#f1f1e6";
+        ctx.font = "bold 17px Arial";
+        ctx.fillText("WITV", 733, 412);
+
+        ctx.strokeStyle = "#d8d0be";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(825, 320, 58, 0, Math.PI * 2);
+        ctx.moveTo(774, 345);
+        ctx.lineTo(728, 420);
+        ctx.moveTo(876, 345);
+        ctx.lineTo(918, 420);
+        ctx.stroke();
+        ctx.fillStyle = "#18202a";
+        ctx.beginPath();
+        ctx.arc(825, 340, 48 + Math.sin(t * 14) * 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawBandMember(372, 398, 1.28, t * 2.4, "guitar");
+        drawBandMember(628, 382, 1.56, t * 2.9, "singer");
+        drawBandMember(930, 404, 1.42, t * 2.7 + 0.4, "singer");
+        drawBandMember(820, 390, 0.9, t * 5.4, "drums");
+        drawBandMember(1106, 405, 1.18, t * 2.1, "guitar");
+
+        ctx.restore();
+
+        const contrastPulse = Math.sin(t * 4.4) * 0.04 + 0.88;
+        ctx.fillStyle = `rgba(255, 236, 190, ${0.08 + contrastPulse * 0.02})`;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "rgba(0,0,0,0.18)";
+        for (let i = 0; i < 90; i++) {
+          const x = noise(i * 7 + beat) * W;
+          const y = noise(i * 13 + beat) * H;
+          ctx.fillRect(x, y, 1.2, 1.2);
+        }
+
+        if (Math.floor(t * 1.7) % 11 === 0) {
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.fillRect(0, noise(beat) * H, W, 2);
+        }
+
+        credits.classList.toggle("hidden", t > 9);
+        requestAnimationFrame(drawFrame);
+      }
+
+      function scheduleTone(ctx, destination, freq, start, length, gainValue, type = "sawtooth") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+        osc.connect(gain);
+        gain.connect(destination);
+        osc.start(start);
+        osc.stop(start + length + 0.04);
+      }
+
+      function scheduleNoiseHit(ctx, destination, start, length, gainValue, filterFreq) {
+        const sampleRate = ctx.sampleRate;
+        const buffer = ctx.createBuffer(1, sampleRate * length, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        const src = ctx.createBufferSource();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        filter.type = "bandpass";
+        filter.frequency.value = filterFreq;
+        filter.Q.value = 1.8;
+        gain.gain.setValueAtTime(gainValue, start);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+        src.buffer = buffer;
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(destination);
+        src.start(start);
+      }
+
+      function startMusic() {
+        audioContext = new AudioContext();
+        const master = audioContext.createGain();
+        const lowpass = audioContext.createBiquadFilter();
+        const compressor = audioContext.createDynamicsCompressor();
+        master.gain.value = 0.62;
+        lowpass.type = "lowpass";
+        lowpass.frequency.value = 7200;
+        master.connect(lowpass);
+        lowpass.connect(compressor);
+        compressor.connect(audioContext.destination);
+
+        const now = audioContext.currentTime + 0.06;
+        const bpm = 128;
+        const step = 60 / bpm / 2;
+        const root = 110;
+        const chords = [
+          [root, root * 1.5, root * 2],
+          [root * 0.89, root * 1.33, root * 1.78],
+          [root * 1.19, root * 1.5, root * 2.38],
+          [root * 0.79, root * 1.19, root * 1.59],
+        ];
+        const lead = [0, 3, 5, 7, 10, 7, 5, 3, 12, 10, 7, 5, 3, 5, 7, 10];
+
+        for (let bar = 0; bar < 96; bar++) {
+          const chord = chords[bar % chords.length];
+          const barStart = now + bar * step * 8;
+
+          chord.forEach((freq, i) => {
+            scheduleTone(audioContext, master, freq, barStart, step * 7.8, 0.035 / (i + 1), "sawtooth");
+            scheduleTone(audioContext, master, freq * 2.01, barStart, step * 7.5, 0.014, "square");
+          });
+
+          for (let s = 0; s < 8; s++) {
+            const at = barStart + s * step;
+            scheduleTone(audioContext, master, 58, at, 0.08, s % 4 === 0 ? 0.36 : 0.14, "sine");
+            if (s === 2 || s === 6) scheduleNoiseHit(audioContext, master, at, 0.14, 0.18, 1500);
+            if (s % 2 === 1) scheduleNoiseHit(audioContext, master, at, 0.05, 0.06, 6500);
+
+            const semitone = lead[(bar * 2 + s) % lead.length];
+            const freq = 220 * Math.pow(2, semitone / 12);
+            if ((bar + s) % 3 !== 0) scheduleTone(audioContext, master, freq, at, step * 0.82, 0.045, "square");
+          }
+        }
+      }
+
+      requestAnimationFrame(drawFrame);
+
+      startOverlay.querySelector("button").addEventListener("click", () => {
+        if (!started) {
+          started = true;
+          startTime = performance.now();
+          startMusic();
+          startOverlay.remove();
+        }
+      });
+    </script>
+  </body>
+</html>

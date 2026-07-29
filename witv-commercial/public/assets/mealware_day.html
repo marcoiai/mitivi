@@ -1,0 +1,134 @@
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mealware — v1</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; background: #1e1e1e; overflow: hidden; font-family: 'JetBrains Mono', monospace; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 80px;
+}
+
+.phi-box {
+  position: relative;
+  width: 400px;
+  height: 520px;
+  border: 1px dashed rgba(255,200,0,0.2);
+  display: flex;
+  flex-direction: column;
+}
+
+.lbl-top-left  { position: absolute; top: -18px; left: 0;   font-size: 8px; font-weight: 800; letter-spacing: 0.15em; color: rgba(255,200,0,0.35); }
+.lbl-top-right { position: absolute; top: -18px; right: 0;  font-size: 8px; font-weight: 800; letter-spacing: 0.15em; color: rgba(255,200,0,0.35); font-family: Georgia, serif; }
+.lbl-side      { position: absolute; right: -52px; font-size: 8px; font-weight: 800; letter-spacing: 0.12em; color: rgba(255,200,0,0.25); transform: translateY(-50%); }
+
+.s-icon {
+  flex: 1.618;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-bottom: 1px dashed rgba(255,200,0,0.15);
+}
+
+.s-word {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.icon { font-size: 28px; font-weight: 800; line-height: 1; white-space: nowrap; display: block; text-align: center; width: 100%; }
+.word { font-size: 48px; font-weight: 800; line-height: 1; white-space: nowrap; }
+
+.b { color: #00E5FF; }
+.g { color: #00FC38; }
+.p { color: #FF0080; }
+
+.just-vibe {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+  z-index: 10;
+  background: #1e1e1e;
+  padding: 0 16px;
+}
+
+.vibe-line { width: 32px; height: 1px; background: rgba(255,255,255,0.2); }
+.vibe-text { font-size: 18px; font-weight: 800; letter-spacing: 0.2em; color: #fff; }
+
+.stats {
+  margin-top: 40px;
+  font-size: 9px;
+  color: #1c1c1c;
+  letter-spacing: 0.12em;
+  text-align: center;
+  line-height: 2.4;
+  text-transform: uppercase;
+}
+.stats .hi { color: rgba(255,200,0,0.25); }
+
+.terminal {
+  position: fixed;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  white-space: nowrap;
+}
+.phrase { font-size: 11px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #1a1a1a; }
+.cursor { font-size: 13px; font-weight: 800; color: #00FC38; text-shadow: 0 0 8px rgba(0,252,56,0.7); animation: blink 1.2s step-end infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<div class="phi-box">
+
+  <span class="lbl-top-left">400px</span>
+  <span class="lbl-top-right" style="font-family:Georgia,serif;">φ = 1.618</span>
+
+  <div class="s-icon">
+    <span class="lbl-side" style="top: 50%;">61.8%</span>
+    <div class="icon"><span class="b">{</span>&thinsp;<span class="g">&lt;3</span>&thinsp;<span class="p">}</span>
+      <div class="word"><span class="b">&lt;</span><span class="g">Mealware</span><span class="p" style="font-variant-ligatures: none;"> /&gt;</span></div>
+    </div>
+  </div>
+
+  <div class="s-word">
+    <span class="lbl-side" style="top: 50%;">38.2%</span>
+    <div class="just-vibe" style="position:static; transform:none; background:none; padding:0;">
+      <span class="vibe-line"></span>
+      <span class="vibe-text">Just Vibe</span>
+      <span class="vibe-line"></span>
+    </div>
+  </div>
+
+</div>
+
+<div class="stats">
+  <span class="hi">φ¹</span> &nbsp; icon <span class="hi">72px</span> · wordmark <span class="hi">44px</span> · ratio <span class="hi">1.636 ≈ φ</span><br>
+  <span class="hi">φ²</span> &nbsp; container <span class="hi">400 × 520px</span><br>
+  <span class="hi">φ³</span> &nbsp; top <span class="hi">61.8%</span> (square) · bottom <span class="hi">38.2%</span> (golden rect)
+</div>
+
+<div class="terminal">
+  <span class="phrase">something is being written</span>
+  <span class="cursor">_</span>
+</div>
+
+</body></html>

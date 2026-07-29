@@ -1,0 +1,23 @@
+UndergroundMusic TV proof-of-concept music library
+
+This POC uses local copies of free/CC0 music packs for development.
+
+Sources:
+
+1. Alexander Ehlers - Free Music Pack
+   Local files: public/assets/music/Alexander Ehlers - *.mp3
+   Source pack used during setup: OpenGameArt direct download
+
+2. Juhani Junkala - JRPG Music Pack #1 [Exploration]
+   Local files: public/assets/music/Exploration*.ogg
+   License note in pack INFO.txt: released under CC0 Creative Commons license.
+
+3. Juhani Junkala - JRPG Music Pack #2 [Towns]
+   Local files: public/assets/music/Town*.ogg
+   License note in pack INFO.txt: released under CC0 Creative Commons license.
+
+4. Phillip Miller / redactionary - Free NES Music Pack
+   Local files: public/assets/music/nes_*.wav
+   License note in pack read_me.txt: freely available to use for anything, with or without attribution.
+
+Use in this project: 24-hour UndergroundMusic TV proof-of-concept schedule.

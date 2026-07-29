@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { getLiveSlot, MUSIC_SOURCE, TRACKS } from "./programming";
+import { getLiveSlot, MUSIC_SOURCE } from "./programming";
 import "./styles.css";
 
 const CLIP_VISUAL_DURATION = 42;
@@ -241,6 +241,11 @@ function App() {
     audioRef.current.play().catch(() => {});
   }, [currentAudio]);
 
+  useEffect(() => {
+    window.alert("1337");
+    enableSound();
+  }, []);
+
   const enableSound = () => {
     syncAudio();
     audioRef.current?.play().catch(() => {});
@@ -255,19 +260,6 @@ function App() {
     setRetuneTick((value) => value + 1);
   };
 
-  const jumpToNextMusic = () => {
-    const currentIndex = live.slot.track ? TRACKS.findIndex((track) => track.id === live.slot.track.id) : -1;
-    const nextTrack = TRACKS[(currentIndex + 1 + TRACKS.length) % TRACKS.length];
-    const next = new Date(now);
-    let guard = 0;
-    do {
-      next.setSeconds(next.getSeconds() + 20);
-      guard += 1;
-    } while (guard < 200 && getLiveSlot(next).slot.track?.id !== nextTrack.id);
-    setDebugNow(next);
-    setRetuneTick((value) => value + 1);
-  };
-
   const returnLive = () => {
     setDebugNow(null);
     setRetuneTick((value) => value + 1);
@@ -277,11 +269,13 @@ function App() {
     const unlock = () => enableSound();
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
+    window.umtvDebug = { jumpToNextSlot, returnLive };
     return () => {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
+      delete window.umtvDebug;
     };
-  }, [currentAudio]);
+  }, [currentAudio, jumpToNextSlot, returnLive]);
 
   return (
     <main className="broadcast-shell">
@@ -299,11 +293,6 @@ function App() {
         <SubliminalMealware live={live} />
         <ChannelBug />
         <StaticLayer />
-      </div>
-      <div className="debug-panel">
-        <button type="button" onClick={jumpToNextSlot}>next slot</button>
-        <button type="button" onClick={jumpToNextMusic}>next song</button>
-        <button type="button" onClick={returnLive}>live</button>
       </div>
     </main>
   );

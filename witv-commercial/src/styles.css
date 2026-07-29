@@ -435,29 +435,6 @@ button {
   background-size: 42px 42px, 67px 67px, 91px 91px;
 }
 
-.debug-panel {
-  position: fixed;
-  right: 12px;
-  bottom: 12px;
-  z-index: 40;
-  display: flex;
-  gap: 6px;
-  padding: 6px;
-  background: rgba(0, 0, 0, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.debug-panel button {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.78);
-  padding: 5px 7px;
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
 .preload-deck {
   position: fixed;
   left: -20px;

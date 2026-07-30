@@ -74,6 +74,10 @@ button {
   background: #070709;
 }
 
+.clip-outro {
+  z-index: 11;
+}
+
 .music-shot video {
   position: absolute;
   inset: -2%;
@@ -243,6 +247,29 @@ button {
 
 .source-disclosure.visible {
   opacity: 1;
+}
+
+.featured-cue {
+  position: absolute;
+  right: 5.2%;
+  bottom: 7.2%;
+  z-index: 10;
+  max-width: min(430px, 45vw);
+  color: var(--green);
+  font-size: clamp(10px, 1vw, 17px);
+  font-weight: 1000;
+  line-height: 1;
+  text-align: right;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.86);
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(12px);
+  transition: opacity 140ms linear, transform 140ms linear;
+}
+
+.featured-cue.visible {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 .subliminal-mealware {
@@ -450,6 +477,38 @@ button {
 .preload-deck audio {
   width: 1px;
   height: 1px;
+}
+
+.test-controls {
+  position: absolute;
+  right: 4.8%;
+  bottom: 3.4%;
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+}
+
+.test-controls button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 246, 213, 0.6);
+  color: var(--paper);
+  background: rgba(5, 5, 7, 0.78);
+  cursor: pointer;
+}
+
+.test-controls button:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.test-controls svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.5;
 }
 
 @keyframes trackingRoll {

@@ -1,16 +1,38 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { FastForward, MessageSquarePlus, Radio, RotateCcw } from "lucide-react";
-import { FEATURED_CLIPS } from "./clips";
-import { getLiveSlot, MUSIC_SOURCE, OPERATOR_FOOTAGE, VISUALS } from "./programming";
+import { Clapperboard, FastForward, MessageSquarePlus, Radio, RotateCcw, Sparkles, Subtitles } from "lucide-react";
+import { FEATURED_CLIPS, FEATURED_TRACK_IDS } from "./clips";
+import { getLiveSlot, MUSIC_SOURCE, OPERATOR_FOOTAGE, SILENT_BUMPERS, TRACKS, VISUAL_MOOD_POOLS, VISUALS } from "./programming";
 import "./styles.css";
 
 const BUMPER_DURATION = 8;
 const PRELOAD_SLOT_COUNT = 1;
 const USER_BUMPS_STORAGE_KEY = "umtv-user-bumps";
+const AIR_MODE_PARAMS = ["air", "broadcast", "clean"];
 const GENERATED_SHOT_LENGTHS = [5.4, 6.2, 7.1, 4.6, 8.3, 5.8, 6.7, 4.9];
-const GENERATED_VISUAL_POOL = [...VISUALS, ...OPERATOR_FOOTAGE];
 const generatedShotCache = new Map();
+const CAPTION_PROGRAM_DEFAULT_LINES = [
+  "eu nao assinei nada",
+  "isso era pra ser educativo",
+  "alguem viu o operador?",
+  "repete que agora eu entendi errado",
+  "o canal pediu silencio",
+];
+const CAPTION_PROGRAM_COUNTDOWN = 4;
+const CAPTION_PROGRAM_COLLECT = 20;
+const CAPTION_PROGRAM_DURATION = 75;
+const CAPTION_PROGRAM_CARD_SECONDS = 4.4;
+const CAPTION_PROGRAM_SHOTS = [
+  { start: 0, end: 8, video: "/assets/videos/fast/toy-loop.mp4", label: "caption-toy-open", x: 0, y: 0, zoom: 1.16, offset: 0 },
+  { start: 8, end: 17, video: "/assets/videos/fast/cleopatra.mp4", label: "caption-archive-01", x: -2, y: 0, zoom: 1.18, offset: 2 },
+  { start: 17, end: 25, video: "/assets/videos/fast/parade.mp4", label: "caption-crowd-01", x: 1, y: -1, zoom: 1.16, offset: 3 },
+  { start: 25, end: 34, video: "/assets/videos/fast/jazz-etude.mp4", label: "caption-stage-01", x: -1, y: 0, zoom: 1.2, offset: 4 },
+  { start: 34, end: 42, video: "/assets/videos/fast/dance.mp4", label: "caption-body-01", x: 2, y: 0, zoom: 1.18, offset: 5 },
+  { start: 42, end: 51, video: "/assets/videos/fast/times-square.mp4", label: "caption-city-01", x: 0, y: 0, zoom: 1.17, offset: 6 },
+  { start: 51, end: 59, video: "/assets/videos/fast/acrobats.mp4", label: "caption-air-01", x: -1, y: 1, zoom: 1.2, offset: 7 },
+  { start: 59, end: 67, video: "/assets/videos/fast/demolition.mp4", label: "caption-impact-01", x: 1, y: 0, zoom: 1.22, offset: 8 },
+  { start: 67, end: 75, video: "/assets/videos/fast/toy-loop.mp4", label: "caption-toy-exit", x: 0, y: 0, zoom: 1.2, offset: 9 },
+];
 
 function noise(seed) {
   const x = Math.sin(seed * 997.31) * 43758.5453;
@@ -35,6 +57,11 @@ function readUserBumps() {
   }
 }
 
+function startsInAirMode() {
+  const params = new URLSearchParams(window.location.search);
+  return AIR_MODE_PARAMS.some((param) => params.has(param));
+}
+
 function useLiveClock(running) {
   const [now, setNow] = useState(() => new Date());
 
@@ -51,26 +78,44 @@ function formatClock(date) {
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+function uniqueItems(items) {
+  return [...new Set(items.filter(Boolean))];
+}
+
+function visualPoolFor(slot) {
+  const moodPool = VISUAL_MOOD_POOLS[slot.track?.mood] ?? VISUALS;
+  return uniqueItems([
+    ...moodPool,
+    slot.visual,
+    ...OPERATOR_FOOTAGE,
+    ...VISUALS,
+  ]);
+}
+
 function generatedShotsFor(slot) {
   const track = slot.track;
   const key = `${track?.id ?? slot.id}-${slot.duration}`;
   const cached = generatedShotCache.get(key);
   if (cached) return cached;
 
+  const visualPool = visualPoolFor(slot);
   const shots = [];
   let cursor = 0;
-  let previousVisual = -1;
+  const recentVideos = [];
   let shotIndex = 0;
 
   while (cursor < slot.duration) {
     const length = GENERATED_SHOT_LENGTHS[seededIndex(`${track.id}-length-${shotIndex}`, GENERATED_SHOT_LENGTHS.length)];
-    let visualIndex = seededIndex(`${track.id}-visual-${shotIndex}`, GENERATED_VISUAL_POOL.length);
-    if (visualIndex === previousVisual) visualIndex = (visualIndex + 1) % GENERATED_VISUAL_POOL.length;
+    let visualIndex = seededIndex(`${track.id}-visual-${shotIndex}`, visualPool.length);
+    for (let attempt = 0; attempt < visualPool.length && recentVideos.includes(visualPool[visualIndex]); attempt += 1) {
+      visualIndex = (visualIndex + 1) % visualPool.length;
+    }
+    const video = visualPool[visualIndex];
     const end = Math.min(slot.duration, cursor + length);
     shots.push({
       start: cursor,
       end,
-      video: GENERATED_VISUAL_POOL[visualIndex],
+      video,
       label: `generated-${shotIndex}`,
       x: seededIndex(`${track.id}-x-${shotIndex}`, 9) - 4,
       y: seededIndex(`${track.id}-y-${shotIndex}`, 7) - 3,
@@ -78,7 +123,8 @@ function generatedShotsFor(slot) {
       offset: seededIndex(`${track.id}-offset-${shotIndex}`, 12),
     });
     cursor = end;
-    previousVisual = visualIndex;
+    recentVideos.push(video);
+    if (recentVideos.length > 3) recentVideos.shift();
     shotIndex += 1;
   }
 
@@ -88,7 +134,7 @@ function generatedShotsFor(slot) {
 
 function findClipShot(clipTime, slot) {
   const featured = FEATURED_CLIPS[slot.track?.id];
-  const shots = featured?.shots ?? generatedShotsFor(slot);
+  const shots = slot.shots ?? featured?.shots ?? generatedShotsFor(slot);
   const shot = shots.find((item) => clipTime >= item.start && clipTime < item.end) ?? shots[0];
   return { ...shot, video: shot.video ?? slot.visual };
 }
@@ -101,12 +147,12 @@ function getUpcomingAssets(now, live) {
 
   for (let index = 0; index < PRELOAD_SLOT_COUNT * 2 && assets.length < PRELOAD_SLOT_COUNT; index += 1) {
     const upcoming = getLiveSlot(cursor).slot;
-    if (!seen.has(upcoming.id) && (upcoming.track?.audio || upcoming.visual)) {
+    if (!seen.has(upcoming.id) && (upcoming.track?.audio || upcoming.bumper?.audio || upcoming.visual || upcoming.bumper?.video)) {
       seen.add(upcoming.id);
       assets.push({
         id: upcoming.id,
-        audio: upcoming.track?.audio,
-        video: upcoming.visual,
+        audio: upcoming.track?.audio ?? upcoming.bumper?.audio,
+        video: upcoming.visual ?? upcoming.bumper?.video,
       });
     }
     cursor.setMilliseconds(cursor.getMilliseconds() + upcoming.duration * 1000 + 250);
@@ -115,13 +161,17 @@ function getUpcomingAssets(now, live) {
   return assets;
 }
 
-function Bumper({ bumper, progress, slotId, userBumps }) {
-  const showUserBump = userBumps.length > 0 && seededIndex(`${slotId}-user-bump`, 3) !== 0;
-  const line1 = showUserBump ? userBumps[seededIndex(`${slotId}-text`, userBumps.length)] : bumper.line1;
+function Bumper({ bumper, progress, slotId, userBumps, manualText }) {
+  if (bumper.video) {
+    return <SilentBumper bumper={bumper} progress={progress} />;
+  }
+
+  const showUserBump = Boolean(manualText) || (userBumps.length > 0 && seededIndex(`${slotId}-user-bump`, 2) === 0);
+  const line1 = manualText ?? (showUserBump ? userBumps[seededIndex(`${slotId}-text`, userBumps.length)] : bumper.line1);
   const line2 = showUserBump ? "UMTV / DO NOT ADJUST" : bumper.line2;
 
   return (
-    <section className="clip-ident">
+    <section className={`clip-ident ${manualText ? "manual-bump" : ""}`}>
       <div className="clip-ident-mark">
         <span className="um">UM</span><span className="tv">TV</span>
       </div>
@@ -132,7 +182,151 @@ function Bumper({ bumper, progress, slotId, userBumps }) {
   );
 }
 
-function MusicShot({ slot, clipTime }) {
+function SilentBumper({ bumper, progress, hideCard = false }) {
+  return (
+    <section className="silent-bumper" aria-label={bumper.title}>
+      <video src={bumper.video} muted loop playsInline autoPlay preload="auto" />
+      <div className="silent-bumper-grade" />
+      {hideCard ? null : (
+        <div className="silent-bumper-card">
+          <span>{bumper.title}</span>
+          <p>{bumper.text}</p>
+          <small>{bumper.credit}</small>
+        </div>
+      )}
+      <div className="silent-bumper-meter" style={{ transform: `scaleX(${progress})` }} />
+    </section>
+  );
+}
+
+function CaptionProgram({ session, onSubmit, onClose }) {
+  const [line, setLine] = useState("");
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const bumper = session?.bumper ?? SILENT_BUMPERS[0];
+  const elapsed = session ? (nowMs - session.startedAt) / 1000 : 0;
+  const replayStart = CAPTION_PROGRAM_COUNTDOWN + CAPTION_PROGRAM_COLLECT;
+  const doneAt = replayStart + CAPTION_PROGRAM_DURATION;
+  const phase = elapsed < CAPTION_PROGRAM_COUNTDOWN ? "countdown" : elapsed < replayStart ? "collect" : elapsed < doneAt ? "replay" : "done";
+  const countdown = Math.max(0, Math.ceil(CAPTION_PROGRAM_COUNTDOWN - elapsed));
+  const collectRemaining = Math.max(0, Math.ceil(replayStart - elapsed));
+  const replayElapsed = Math.max(0, elapsed - replayStart);
+  const pickedLines = session?.pickedLines?.length ? session.pickedLines : CAPTION_PROGRAM_DEFAULT_LINES;
+  const captionCues = session?.captionCues?.length
+    ? session.captionCues
+    : buildCaptionCues(pickedLines, "fallback-caption-window");
+  const activeCue = captionCues.find((cue) => replayElapsed >= cue.start && replayElapsed < cue.end);
+  const captionSlot = {
+    id: "caption-window-clip",
+    type: "clip",
+    duration: CAPTION_PROGRAM_DURATION,
+    visual: bumper.video,
+    shots: CAPTION_PROGRAM_SHOTS.map((shot, index) => (
+      index === 0 || index === CAPTION_PROGRAM_SHOTS.length - 1
+        ? { ...shot, video: bumper.video, label: `${shot.label}-source` }
+        : shot
+    )),
+  };
+  const progress =
+    phase === "countdown" ? elapsed / CAPTION_PROGRAM_COUNTDOWN :
+    phase === "collect" ? (elapsed - CAPTION_PROGRAM_COUNTDOWN) / CAPTION_PROGRAM_COLLECT :
+    phase === "replay" ? replayElapsed / CAPTION_PROGRAM_DURATION :
+    1;
+
+  useEffect(() => {
+    if (phase === "done") onClose();
+  }, [phase, onClose]);
+
+  useEffect(() => {
+    if (!session) return undefined;
+    const interval = window.setInterval(() => setNowMs(Date.now()), 120);
+    return () => window.clearInterval(interval);
+  }, [session]);
+
+  if (!session || phase === "done") return null;
+
+  const submitLine = (event) => {
+    event.preventDefault();
+    const cleaned = line.replace(/\s+/g, " ").trim().slice(0, 96);
+    if (!cleaned) return;
+    onSubmit(cleaned);
+    setLine("");
+  };
+
+  return (
+    <section className="caption-program" aria-label="Interactive caption program">
+      {phase === "collect" ? (
+        <SilentBumper bumper={bumper} progress={Math.min(1, progress)} hideCard />
+      ) : null}
+      {phase === "replay" ? (
+        <MusicShot slot={captionSlot} clipTime={replayElapsed} />
+      ) : null}
+      {phase === "countdown" ? (
+        <div className="caption-program-standby">
+          <span>UMTV CAPTION CLIP</span>
+          <strong>{countdown}</strong>
+          <p>janela de dialogo abrindo</p>
+        </div>
+      ) : null}
+      {phase === "collect" ? (
+        <form className="caption-entry" onSubmit={submitLine}>
+          <input
+            value={line}
+            onChange={(event) => setLine(event.target.value)}
+            onKeyDown={(event) => event.stopPropagation()}
+            placeholder="dialogo..."
+            maxLength={96}
+            autoFocus
+          />
+          <button type="submit">send</button>
+        </form>
+      ) : null}
+      {phase === "replay" ? (
+        activeCue ? (
+          <div className="caption-replay-card">
+            <p>{activeCue.text}</p>
+          </div>
+        ) : null
+      ) : null}
+      <div className="caption-program-meter" style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress))})` }} />
+    </section>
+  );
+}
+
+function buildCaptionCues(lines, seed) {
+  const pool = selectCaptionLines(lines.length ? lines : CAPTION_PROGRAM_DEFAULT_LINES, seed);
+  const cueCount = Math.min(12, pool.length);
+  const step = CAPTION_PROGRAM_DURATION / (cueCount + 1);
+
+  return Array.from({ length: cueCount }, (_, index) => {
+    const jitter = seededIndex(`${seed}-caption-jitter-${index}`, 180) / 100 - 0.9;
+    const start = Math.max(4, Math.min(CAPTION_PROGRAM_DURATION - 6, (index + 1) * step + jitter));
+    return {
+      start,
+      end: Math.min(CAPTION_PROGRAM_DURATION, start + CAPTION_PROGRAM_CARD_SECONDS),
+      text: pool[index],
+    };
+  });
+}
+
+function selectCaptionLines(lines, seed) {
+  const uniqueLines = [...new Set(lines.map((item) => item.trim()).filter(Boolean))];
+  return uniqueLines
+    .map((text, index) => ({ text, rank: seededIndex(`${seed}-caption-select-${index}-${text}`, 100000) }))
+    .sort((left, right) => left.rank - right.rank)
+    .slice(0, 12)
+    .map((item) => item.text);
+}
+
+function ManualBump({ text, progress }) {
+  return (
+    <section className="manual-bump-strip" aria-label="User typed bumper">
+      <p>{text}</p>
+      <div className="manual-bump-meter" style={{ transform: `scaleX(${progress})` }} />
+    </section>
+  );
+}
+
+function MusicShot({ slot, clipTime, syncKey = 0 }) {
   const shot = findClipShot(clipTime, slot);
   const videoRef = useRef(null);
   const progress = Math.min(1, Math.max(0, (clipTime - shot.start) / (shot.end - shot.start)));
@@ -154,7 +348,7 @@ function MusicShot({ slot, clipTime }) {
     };
     if (video.readyState >= 1) sync();
     else video.addEventListener("loadedmetadata", sync, { once: true });
-  }, [shot.video]);
+  }, [shot.video, shot.label, syncKey]);
 
   return (
     <section className={`music-shot ${shot.label.replaceAll(" ", "-")}`}>
@@ -189,8 +383,8 @@ function ChannelBug() {
   );
 }
 
-function MusicCredits({ slot, clipTime }) {
-  const visible = slot.type === "clip" && clipTime < 9;
+function MusicCredits({ slot, clipTime, displayElapsed }) {
+  const visible = slot.type === "clip" && (clipTime < 9 || displayElapsed < 9);
   const track = slot.track;
 
   if (!track) return null;
@@ -221,12 +415,34 @@ function EndCredits({ live }) {
 
   return (
     <section className="clip-outro" aria-label="Music video end credits">
-      <div className="clip-ident-mark">
-        <span className="um">UM</span><span className="tv">TV</span>
+      <div className="outro-credit-stack">
+        {edit ? (
+          <p>
+            <span>Clip:</span>
+            <strong>{edit.name}</strong>
+          </p>
+        ) : null}
+        <p>
+          <span>Song:</span>
+          <strong>{track.title}</strong>
+        </p>
+        <p>
+          <span>Band:</span>
+          <strong>{track.artist}</strong>
+        </p>
+        <p>
+          <span>Album:</span>
+          <strong>{track.album}</strong>
+        </p>
+        <p>
+          <span>Label:</span>
+          <strong>{track.label}</strong>
+        </p>
+        <p>
+          <span>Year:</span>
+          <strong>{track.year}</strong>
+        </p>
       </div>
-      <strong>{edit?.name ?? track.title}</strong>
-      <span>{edit ? `${track.artist} - ${track.title}` : track.artist}</span>
-      <span>{track.label}</span>
     </section>
   );
 }
@@ -252,8 +468,10 @@ function SourceDisclosure({ live }) {
 }
 
 function SubliminalMealware({ live }) {
-  const pulse = live.secondsIntoHour % 47;
-  const visible = pulse > 13 && pulse < 18;
+  const signalStarts = [11 * 60 + 17, 43 * 60 + 9];
+  const visible =
+    live.slot.type === "clip" &&
+    signalStarts.some((start) => live.secondsIntoHour >= start && live.secondsIntoHour < start + 5);
 
   return (
     <div className={`subliminal-mealware ${visible ? "visible" : ""}`} aria-hidden="true">
@@ -286,12 +504,40 @@ function PreloadDeck({ assets }) {
   );
 }
 
-function TestControls({ onNext, onLive, onFeatured, onAddBump }) {
+function TestControls({
+  currentTrackId,
+  onNext,
+  onLive,
+  onReplay,
+  onTrackSelect,
+  onGospel,
+  onFeatured,
+  onSilentBumper,
+  onCaptionProgram,
+  onAddBump,
+}) {
   return (
     <nav className="test-controls" aria-label="Transmission test controls">
+      <select
+        title="Choose track"
+        aria-label="Choose track"
+        value={currentTrackId ?? ""}
+        onChange={(event) => onTrackSelect(event.target.value)}
+      >
+        <option value="">choose</option>
+        {TRACKS.map((track) => (
+          <option key={track.id} value={track.id}>
+            {track.artist} - {track.title}
+          </option>
+        ))}
+      </select>
+      <button type="button" title="Gospel / Jesus" aria-label="Gospel / Jesus" onClick={onGospel}><Sparkles /></button>
+      <button type="button" title="Replay current" aria-label="Replay current" onClick={onReplay}><RotateCcw /></button>
       <button type="button" title="Next slot" aria-label="Next slot" onClick={onNext}><FastForward /></button>
       <button type="button" title="Live signal" aria-label="Live signal" onClick={onLive}><Radio /></button>
-      <button type="button" title="Open four-minute clip" aria-label="Open four-minute clip" onClick={onFeatured}><RotateCcw /></button>
+      <button type="button" title="Open featured clip" aria-label="Open featured clip" onClick={onFeatured}><Clapperboard /></button>
+      <button type="button" title="Open silent bumper" aria-label="Open silent bumper" onClick={onSilentBumper}><Clapperboard /></button>
+      <button type="button" title="Start caption program" aria-label="Start caption program" onClick={onCaptionProgram}><Subtitles /></button>
       <button type="button" title="Add bump" aria-label="Add bump" onClick={onAddBump}><MessageSquarePlus /></button>
     </nav>
   );
@@ -302,7 +548,12 @@ function App() {
   const [retuneTick, setRetuneTick] = useState(0);
   const [debugNow, setDebugNow] = useState(null);
   const [debugStartedAt, setDebugStartedAt] = useState(null);
+  const [featuredDebugIndex, setFeaturedDebugIndex] = useState(0);
   const [userBumps, setUserBumps] = useState(readUserBumps);
+  const [manualBump, setManualBump] = useState(null);
+  const [captionSession, setCaptionSession] = useState(null);
+  const [operatorControlsVisible, setOperatorControlsVisible] = useState(() => !startsInAirMode());
+  const [slotDisplayStartedAt, setSlotDisplayStartedAt] = useState(() => Date.now());
   const realNow = useLiveClock(running);
   const now = debugNow
     ? new Date(debugNow.getTime() + realNow.getTime() - (debugStartedAt ?? realNow.getTime()))
@@ -310,11 +561,20 @@ function App() {
   const audioRef = useRef(null);
   const liveRef = useRef(null);
   const live = useMemo(() => getLiveSlot(now), [now, retuneTick]);
-  const currentAudio = live.slot.track?.audio ?? live.nextSlot?.track?.audio ?? "/assets/music/Alexander%20Ehlers%20-%20Doomed.mp3";
+  const currentAudio =
+    captionSession?.bumper?.audio ??
+    live.slot.bumper?.audio ??
+    live.slot.track?.audio ??
+    live.nextSlot?.track?.audio ??
+    "/assets/music/Alexander%20Ehlers%20-%20Doomed.mp3";
   const clipTime =
     live.slot.type === "clip"
       ? live.slotElapsed
       : (live.slotElapsed / live.slot.duration) * BUMPER_DURATION;
+  const manualBumpElapsed = manualBump ? (realNow.getTime() - manualBump.startedAt) / 1000 : BUMPER_DURATION;
+  const manualBumpVisible = manualBump && manualBumpElapsed < BUMPER_DURATION;
+  const manualBumpProgress = manualBumpVisible ? Math.min(1, Math.max(0, manualBumpElapsed / BUMPER_DURATION)) : 0;
+  const slotDisplayElapsed = (realNow.getTime() - slotDisplayStartedAt) / 1000;
   const preloadAssets = useMemo(() => getUpcomingAssets(now, live), [live.slot.id]);
 
   liveRef.current = live;
@@ -324,7 +584,8 @@ function App() {
     const audio = audioRef.current;
     const latestLive = liveRef.current;
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
-      audio.currentTime = (latestLive?.slotElapsed ?? 0) % audio.duration;
+      const captionElapsed = captionSession ? (Date.now() - captionSession.startedAt) / 1000 : null;
+      audio.currentTime = (captionElapsed ?? latestLive?.slotElapsed ?? 0) % audio.duration;
     }
     audio.volume = 0.76;
   };
@@ -333,12 +594,16 @@ function App() {
     if (!running || !audioRef.current) return;
     syncAudio();
     audioRef.current.play().catch(() => {});
-  }, [currentAudio]);
+  }, [currentAudio, retuneTick, running]);
 
   useEffect(() => {
     window.alert("1337");
     enableSound();
   }, []);
+
+  useEffect(() => {
+    setSlotDisplayStartedAt(Date.now());
+  }, [live.slot.id, retuneTick]);
 
   const enableSound = () => {
     syncAudio();
@@ -351,6 +616,8 @@ function App() {
     setDebugNow(date);
     setDebugStartedAt(realNow.getTime());
   };
+
+  const slotStartDate = (date, elapsed) => new Date(date.getTime() - elapsed * 1000 + 120);
 
   const jumpToNextSlot = () => {
     const next = new Date(now);
@@ -365,18 +632,45 @@ function App() {
     setRetuneTick((value) => value + 1);
   };
 
+  const replayCurrentSlot = () => {
+    setDebugTime(slotStartDate(now, live.slotElapsed));
+    setRetuneTick((value) => value + 1);
+  };
+
   const jumpToTrack = (trackId) => {
+    if (!trackId) return;
     const cursor = new Date(now);
     for (let index = 0; index < 800; index += 1) {
       const candidate = getLiveSlot(cursor);
       if (candidate.slot.track?.id === trackId) {
-        setDebugTime(cursor);
+        setDebugTime(slotStartDate(cursor, candidate.slotElapsed));
         setRetuneTick((value) => value + 1);
         return;
       }
-      cursor.setMilliseconds(cursor.getMilliseconds() + (candidate.slot.duration - candidate.slotElapsed + 250) * 1000);
+      cursor.setMilliseconds(cursor.getMilliseconds() + (candidate.slot.duration - candidate.slotElapsed) * 1000 + 250);
     }
   };
+
+  const jumpToSilentBumper = () => {
+    const cursor = new Date(now);
+    for (let index = 0; index < 800; index += 1) {
+      const candidate = getLiveSlot(cursor);
+      if (candidate.slot.bumper?.video) {
+        setDebugTime(slotStartDate(cursor, candidate.slotElapsed));
+        setRetuneTick((value) => value + 1);
+        return;
+      }
+      cursor.setMilliseconds(cursor.getMilliseconds() + (candidate.slot.duration - candidate.slotElapsed) * 1000 + 250);
+    }
+  };
+
+  const jumpToFeaturedTrack = () => {
+    const trackId = FEATURED_TRACK_IDS[featuredDebugIndex % FEATURED_TRACK_IDS.length];
+    setFeaturedDebugIndex((value) => value + 1);
+    jumpToTrack(trackId);
+  };
+
+  const jumpToGospel = () => jumpToTrack("gichco-jesus-is-my-lord");
 
   const addUserBump = () => {
     const typed = window.prompt("UMTV BUMP");
@@ -388,18 +682,78 @@ function App() {
       window.localStorage.setItem(USER_BUMPS_STORAGE_KEY, JSON.stringify(next));
       return next;
     });
+    setManualBump({ text: bump, startedAt: Date.now() });
+  };
+
+  const startCaptionProgram = () => {
+    const bumper = SILENT_BUMPERS[seededIndex(`${Date.now()}-caption-window`, SILENT_BUMPERS.length)];
+    setCaptionSession({
+      startedAt: Date.now(),
+      bumper,
+      submissions: [],
+      pickedLines: [],
+    });
+  };
+
+  const submitCaptionLine = (line) => {
+    setCaptionSession((current) => {
+      if (!current) return current;
+      const submissions = [...current.submissions, line].slice(-24);
+      const pickedLines = selectCaptionLines(submissions, `${current.startedAt}-picked`);
+      const captionCues = buildCaptionCues(pickedLines, `${current.startedAt}-cues`);
+      return { ...current, submissions, pickedLines, captionCues };
+    });
   };
 
   useEffect(() => {
     const unlock = (event) => {
       enableSound();
-      if (event.type === "keydown" && event.key.toLowerCase() === "b" && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      const target = event.target;
+      const isTyping =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target?.isContentEditable;
+      if (
+        !isTyping &&
+        event.type === "keydown" &&
+        event.key.toLowerCase() === "b" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey
+      ) {
         addUserBump();
+      }
+      if (
+        !isTyping &&
+        event.type === "keydown" &&
+        event.key.toLowerCase() === "o" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey
+      ) {
+        setOperatorControlsVisible((visible) => !visible);
       }
     };
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
-    window.umtvDebug = { jumpToNextSlot, returnLive, jumpToFeaturedClip: () => jumpToTrack("zane-little-ill-fated-fantasy"), addBump: addUserBump };
+    window.umtvDebug = {
+      jumpToNextSlot,
+      returnLive,
+      jumpToFeaturedClip: jumpToFeaturedTrack,
+      replayCurrentSlot,
+      jumpToCoengineers1: () => jumpToTrack("zane-little-ill-fated-fantasy"),
+      jumpToCoengineers2: () => jumpToTrack("doomed"),
+      jumpToCoengineers3: () => jumpToTrack("whats-it-to-ya-punk"),
+      jumpToCoengineers4: () => jumpToTrack("nokings-xxx-rise-up"),
+      jumpToCoengineers5: () => jumpToTrack("superare-jailbreak"),
+      jumpToCoengineers6: jumpToGospel,
+      jumpToGospel,
+      jumpToSilentBumper,
+      startCaptionProgram,
+      addBump: addUserBump,
+      showControls: () => setOperatorControlsVisible(true),
+      hideControls: () => setOperatorControlsVisible(false),
+    };
     return () => {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
@@ -409,28 +763,44 @@ function App() {
 
   return (
     <main className="broadcast-shell">
-      <audio ref={audioRef} src={currentAudio} preload="auto" autoPlay loop />
+      <audio ref={audioRef} src={currentAudio} preload="auto" autoPlay loop onLoadedMetadata={syncAudio} />
       <PreloadDeck assets={preloadAssets} />
       <div className="broadcast-frame">
         {live.slot.type === "bumper" ? (
           <Bumper bumper={live.slot.bumper} progress={live.slotProgress} slotId={live.slot.id} userBumps={userBumps} />
         ) : (
-          <MusicShot slot={live.slot} clipTime={clipTime} />
+          <MusicShot slot={live.slot} clipTime={clipTime} syncKey={retuneTick} />
         )}
+        {manualBumpVisible ? (
+          <ManualBump text={manualBump.text} progress={manualBumpProgress} />
+        ) : null}
         <EndCredits live={live} />
-        <MusicCredits slot={live.slot} clipTime={clipTime} />
+        <MusicCredits slot={live.slot} clipTime={clipTime} displayElapsed={slotDisplayElapsed} />
         <BlockTag live={live} now={now} />
         <FeaturedClipCue slot={live.slot} clipTime={clipTime} />
         <SourceDisclosure live={live} />
         <SubliminalMealware live={live} />
+        <CaptionProgram
+          session={captionSession}
+          onSubmit={submitCaptionLine}
+          onClose={() => setCaptionSession(null)}
+        />
         <ChannelBug />
         <StaticLayer />
-        <TestControls
-          onNext={jumpToNextSlot}
-          onLive={returnLive}
-          onFeatured={() => jumpToTrack("zane-little-ill-fated-fantasy")}
-          onAddBump={addUserBump}
-        />
+        {operatorControlsVisible ? (
+          <TestControls
+            currentTrackId={live.slot.track?.id}
+            onNext={jumpToNextSlot}
+            onLive={returnLive}
+            onReplay={replayCurrentSlot}
+            onTrackSelect={jumpToTrack}
+            onGospel={jumpToGospel}
+            onFeatured={jumpToFeaturedTrack}
+            onSilentBumper={jumpToSilentBumper}
+            onCaptionProgram={startCaptionProgram}
+            onAddBump={addUserBump}
+          />
+        ) : null}
       </div>
     </main>
   );

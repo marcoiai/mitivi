@@ -20,4 +20,123 @@ Sources:
    Local files: public/assets/music/nes_*.wav
    License note in pack read_me.txt: freely available to use for anything, with or without attribution.
 
+5. Jason Shaw - Sunday Spirit
+   Local source file: public/assets/music/gospel/Jason Shaw - Sunday Spirit.mp3
+   Local UMTV edit: public/assets/music/gospel/Jason Shaw - Sunday Spirit (Jesus Vocal UMTV Edit).mp3
+   Local UMTV rap edit: public/assets/music/gospel/Jason Shaw - Sunday Spirit (Gospel Rap UMTV Edit).mp3
+   Local rap lyrics: public/assets/music/gospel/LYRICS_GOSPEL_RAP_UMTV_EDIT.txt
+   Source: https://audionautix.com/free-music/gospel
+   License: Creative Commons Attribution 4.0 International
+   Required credit: Music by Jason Shaw on AudionautiX.com
+   UMTV edit note: synthetic spoken vocal line "Jesus is my Lord, my Savior" added locally for this proof of concept.
+   UMTV rap edit note: synthetic spoken rap vocals added locally for this proof of concept.
+
+6. Gichco / obscure music - Prophesy of Domination
+   Local source file: public/assets/music/gospel-rap/Gichco - Prophesy of Domination.mp3
+   Local UMTV edit: public/assets/music/gospel-rap/Gichco - Jesus Is My Lord (UMTV Gospel Rap).mp3
+   Local fluid UMTV edit: public/assets/music/gospel-rap/Gichco - Jesus Is My Lord (Fluid Gospel Rap UMTV Edit).mp3
+   Local rap lyrics: public/assets/music/gospel/LYRICS_GOSPEL_RAP_UMTV_EDIT.txt
+   Source: https://opengameart.org/content/instrumental-hip-hop-theme
+   License: CC0 / public domain
+   UMTV edit note: synthetic gospel rap vocals added locally for this proof of concept; fluid edit uses shorter TTS phrases aligned more closely to the beat.
+
+Video stock used in authored proof-of-concept clips:
+
+1. Pexels video 7722450 - Band Performing in a Concert
+   Local file: public/assets/videos/punk-metal/band-wide-7722450.mp4
+   Creator page shown during setup: Alena Darmel
+   Source: https://www.pexels.com/video/band-performing-in-a-concert-7722450/
+   License page: https://www.pexels.com/license/
+
+2. Pexels video 7722619 - A Band Performing in a Concert
+   Local file: public/assets/videos/punk-metal/band-vertical-7722619.mp4
+   Creator page shown during setup: Alena Darmel
+   Source: https://www.pexels.com/video/a-band-performing-in-a-concert-7722619/
+   License page: https://www.pexels.com/license/
+
+3. Pexels video 9481098 - Vibrant live music performance with guitars and colorful lights
+   Local file: public/assets/videos/punk-metal/guitar-vertical-9481098.mp4
+   Source: https://www.pexels.com/video/band-performing-in-a-concert-9481098/
+   License page: https://www.pexels.com/license/
+
+4. Pexels video 34594434 - Dynamic Concert Audience with Raised Hands
+   Local file: public/assets/videos/punk-metal/crowd-hands-34594434.mp4
+   Source: https://www.pexels.com/video/dynamic-concert-audience-with-raised-hands-34594434/
+   License page: https://www.pexels.com/license/
+
+5. Pexels video 9005887 - People Performing at a Concert
+   Local file: public/assets/videos/punk-metal/singers-crowd-9005887.mp4
+   Source: https://www.pexels.com/video/people-performing-at-a-concert-9005887/
+   License page: https://www.pexels.com/license/
+
+6. Pexels video 6174184 - People Enjoying a Concert
+   Local file: public/assets/videos/punk-metal/bar-crowd-6174184.mp4
+   Source: https://www.pexels.com/video/people-enjoying-a-concert-6174184/
+   License page: https://www.pexels.com/license/
+
+7. Pexels video 4766160 - People Protesting During the Night
+   Local file: public/assets/videos/rise-up/protest-night-4766160.mp4
+   Source: https://www.pexels.com/video/people-protesting-during-the-night-4766160/
+   License page: https://www.pexels.com/license/
+
+8. Pexels video 4766149 - People Protesting at Night
+   Local file: public/assets/videos/rise-up/protest-urban-4766149.mp4
+   Source: https://www.pexels.com/video/people-protesting-at-night-4766149/
+   License page: https://www.pexels.com/license/
+
+9. Pexels video 34799911 - Aerial View of Urban Rooftops at Night
+   Local file: public/assets/videos/rise-up/rooftops-night-34799911.mp4
+   Source: https://www.pexels.com/video/aerial-view-of-urban-rooftops-at-night-34799911/
+   License page: https://www.pexels.com/license/
+
+10. Pexels video 2099536 - Nightlife In The City
+   Local file: public/assets/videos/rise-up/nightlife-city-2099536.mp4
+   Source: https://www.pexels.com/video/nightlife-in-the-city-2099536/
+   License page: https://www.pexels.com/license/
+
+11. Pexels video 4970461 - Super 8 Footage of Police Cars with Flashing Lights
+   Local file: public/assets/videos/jailbreak/super8-police-4970461.mp4
+   Source: https://www.pexels.com/video/super-8-footage-of-police-cars-with-flashing-lights-4970461/
+   License page: https://www.pexels.com/license/
+
+12. Pexels video 5988813 - Close-Up Video of a Barbed Wire Fence
+   Local file: public/assets/videos/jailbreak/barbed-wire-5988813.mp4
+   Source: https://www.pexels.com/video/close-up-video-of-a-barbed-wire-fence-5988813/
+   License page: https://www.pexels.com/license/
+
+13. Pexels video 6581005 - Police Vehicles at Night
+   Local file: public/assets/videos/jailbreak/police-night-6581005.mp4
+   Source: https://www.pexels.com/video/police-vehicles-at-night-6581005/
+   License page: https://www.pexels.com/license/
+
+14. Pexels video 3350820 - An Out Of Focus Footage Of Emergency Lights
+   Local file: public/assets/videos/jailbreak/emergency-blur-3350820.mp4
+   Source: https://www.pexels.com/video/an-out-of-focus-footage-of-emergency-lights-3350820/
+   License page: https://www.pexels.com/license/
+
+15. Pexels video 29834228 - Night City Street Scene with Neon Lights
+   Local file: public/assets/videos/jailbreak-modern/neon-street-29834228.mp4
+   Source: https://www.pexels.com/video/night-city-street-scene-with-neon-lights-29834228/
+   License page: https://www.pexels.com/license/
+
+16. Pexels video 35140500 - Man Walking on City Street at Night with Tram
+   Local file: public/assets/videos/jailbreak-modern/night-walk-tram-35140500.mp4
+   Source: https://www.pexels.com/video/man-walking-on-city-street-at-night-with-tram-35140500/
+   License page: https://www.pexels.com/license/
+
+17. Pexels video 36107238 - Mysterious Illuminated Underground Tunnel Pathway
+   Local file: public/assets/videos/jailbreak-modern/tunnel-pathway-36107238.mp4
+   Source: https://www.pexels.com/video/mysterious-illuminated-underground-tunnel-pathway-36107238/
+   License page: https://www.pexels.com/license/
+
+18. Pexels video 8775639 - A Church Choir Singing Together
+   Local file: public/assets/videos/gospel/church-choir-8775639.mp4
+   Source: https://www.pexels.com/video/a-church-choir-singing-together-8775639/
+   License page: https://www.pexels.com/license/
+
+19. Pexels video 12350441 - Stained Glass in Church
+   Local file: public/assets/videos/gospel/stained-glass-12350441.mp4
+   Source: https://www.pexels.com/video/stained-glass-in-church-12350441/
+   License page: https://www.pexels.com/license/
+
 Use in this project: 24-hour UndergroundMusic TV proof-of-concept schedule.

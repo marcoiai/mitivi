@@ -1,5 +1,30 @@
 import { COENGINEERS_NUMBER_01 } from "./coengineers-number-01";
+import { COENGINEERS_NUMBER_02 } from "./coengineers-number-02";
+import { COENGINEERS_NUMBER_03 } from "./coengineers-number-03";
+import { COENGINEERS_NUMBER_04 } from "./coengineers-number-04";
+import { COENGINEERS_NUMBER_05 } from "./coengineers-number-05";
+import { COENGINEERS_NUMBER_06 } from "./coengineers-number-06";
+import { COENGINEERS_NUMBER_07 } from "./coengineers-number-07";
+import { COENGINEERS_NUMBER_08 } from "./coengineers-number-08";
+
+export const FEATURED_TRACK_IDS = [
+  COENGINEERS_NUMBER_01.trackId,
+  COENGINEERS_NUMBER_02.trackId,
+  COENGINEERS_NUMBER_03.trackId,
+  COENGINEERS_NUMBER_04.trackId,
+  COENGINEERS_NUMBER_05.trackId,
+  COENGINEERS_NUMBER_06.trackId,
+  COENGINEERS_NUMBER_07.trackId,
+  COENGINEERS_NUMBER_08.trackId,
+];
 
 export const FEATURED_CLIPS = {
   [COENGINEERS_NUMBER_01.trackId]: COENGINEERS_NUMBER_01,
+  [COENGINEERS_NUMBER_02.trackId]: COENGINEERS_NUMBER_02,
+  [COENGINEERS_NUMBER_03.trackId]: COENGINEERS_NUMBER_03,
+  [COENGINEERS_NUMBER_04.trackId]: COENGINEERS_NUMBER_04,
+  [COENGINEERS_NUMBER_05.trackId]: COENGINEERS_NUMBER_05,
+  [COENGINEERS_NUMBER_06.trackId]: COENGINEERS_NUMBER_06,
+  [COENGINEERS_NUMBER_07.trackId]: COENGINEERS_NUMBER_07,
+  [COENGINEERS_NUMBER_08.trackId]: COENGINEERS_NUMBER_08,
 };

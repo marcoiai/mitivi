@@ -13,6 +13,103 @@ export const VISUALS = [
   "/assets/videos/fast/parade.mp4",
 ];
 
+const PUNK_METAL_VISUALS = [
+  "/assets/videos/punk-metal/band-wide-7722450.mp4",
+  "/assets/videos/punk-metal/band-vertical-7722619.mp4",
+  "/assets/videos/punk-metal/guitar-vertical-9481098.mp4",
+  "/assets/videos/punk-metal/crowd-hands-34594434.mp4",
+  "/assets/videos/punk-metal/singers-crowd-9005887.mp4",
+  "/assets/videos/punk-metal/bar-crowd-6174184.mp4",
+];
+
+const RISE_UP_VISUALS = [
+  "/assets/videos/rise-up/protest-night-4766160.mp4",
+  "/assets/videos/rise-up/protest-urban-4766149.mp4",
+  "/assets/videos/rise-up/rooftops-night-34799911.mp4",
+  "/assets/videos/rise-up/nightlife-city-2099536.mp4",
+];
+
+const JAILBREAK_VISUALS = [
+  "/assets/videos/jailbreak-modern/neon-street-29834228.mp4",
+  "/assets/videos/jailbreak-modern/night-walk-tram-35140500.mp4",
+  "/assets/videos/jailbreak-modern/tunnel-pathway-36107238.mp4",
+  "/assets/videos/jailbreak/emergency-blur-3350820.mp4",
+  "/assets/videos/jailbreak/police-night-6581005.mp4",
+];
+
+const GOSPEL_VISUALS = [
+  "/assets/videos/gospel/church-choir-8775639.mp4",
+  "/assets/videos/gospel/stained-glass-12350441.mp4",
+  "/assets/videos/punk-metal/crowd-hands-34594434.mp4",
+  "/assets/videos/rise-up/rooftops-night-34799911.mp4",
+];
+
+export const VISUAL_MOOD_POOLS = {
+  gospel: [
+    ...GOSPEL_VISUALS,
+    "/assets/videos/fast/acrobats.mp4",
+    "/assets/videos/fast/parade.mp4",
+  ],
+  morning: [
+    "/assets/videos/fast/toy-loop.mp4",
+    "/assets/videos/fast/parade.mp4",
+    "/assets/videos/fast/acrobats.mp4",
+    ...GOSPEL_VISUALS,
+    ...RISE_UP_VISUALS,
+  ],
+  day: [
+    "/assets/videos/fast/dance.mp4",
+    "/assets/videos/fast/parade.mp4",
+    "/assets/videos/fast/times-square.mp4",
+    ...RISE_UP_VISUALS,
+    ...PUNK_METAL_VISUALS.slice(0, 3),
+  ],
+  new: [
+    ...PUNK_METAL_VISUALS,
+    ...RISE_UP_VISUALS,
+    ...JAILBREAK_VISUALS.slice(0, 3),
+    "/assets/videos/fast/dance.mp4",
+  ],
+  garage: [
+    ...PUNK_METAL_VISUALS,
+    ...JAILBREAK_VISUALS,
+    "/assets/videos/fast/demolition.mp4",
+    "/assets/videos/fast/times-square.mp4",
+  ],
+  alt: [
+    ...PUNK_METAL_VISUALS,
+    ...JAILBREAK_VISUALS,
+    "/assets/videos/fast/dance.mp4",
+    "/assets/videos/fast/jazz-etude.mp4",
+    "/assets/videos/fast/cleopatra.mp4",
+  ],
+  prime: [
+    ...RISE_UP_VISUALS,
+    ...PUNK_METAL_VISUALS,
+    "/assets/videos/fast/dance.mp4",
+    "/assets/videos/fast/acrobats.mp4",
+    "/assets/videos/fast/times-square.mp4",
+  ],
+  dark: [
+    ...JAILBREAK_VISUALS,
+    "/assets/videos/fast/cleopatra.mp4",
+    "/assets/videos/fast/demolition.mp4",
+    "/assets/videos/fast/jazz-etude.mp4",
+  ],
+  night: [
+    ...JAILBREAK_VISUALS,
+    ...RISE_UP_VISUALS,
+    "/assets/videos/fast/times-square.mp4",
+    "/assets/videos/fast/jazz-etude.mp4",
+  ],
+  late: [
+    ...JAILBREAK_VISUALS,
+    "/assets/videos/fast/cleopatra.mp4",
+    "/assets/videos/fast/toy-loop.mp4",
+    "/assets/videos/fast/jazz-etude.mp4",
+  ],
+};
+
 export const OPERATOR_FOOTAGE = [
   "/assets/operator-footage/fast/13284743_2160_3840_24fps.mp4",
   "/assets/operator-footage/fast/13979438_2160_3840_30fps.mp4",
@@ -82,6 +179,39 @@ export const FEATURED_CLIPS = {
 
 export const TRACKS = [
   {
+    id: "jason-shaw-sunday-spirit",
+    artist: "JASON SHAW",
+    title: "Sunday Spirit",
+    album: "AudionautiX Gospel",
+    label: "Jesus Vocal UMTV Edit",
+    year: "2026",
+    mood: "gospel",
+    duration: 103.814,
+    audio: "/assets/music/gospel/Jason%20Shaw%20-%20Sunday%20Spirit%20(Jesus%20Vocal%20UMTV%20Edit).mp3",
+  },
+  {
+    id: "jason-shaw-sunday-spirit-gospel-rap",
+    artist: "JASON SHAW + UMTV",
+    title: "Sunday Spirit Gospel Rap",
+    album: "AudionautiX Gospel",
+    label: "Gospel Rap UMTV Edit",
+    year: "2026",
+    mood: "gospel",
+    duration: 103.811,
+    audio: "/assets/music/gospel/Jason%20Shaw%20-%20Sunday%20Spirit%20(Gospel%20Rap%20UMTV%20Edit).mp3",
+  },
+  {
+    id: "gichco-jesus-is-my-lord",
+    artist: "GICHCO + UMTV",
+    title: "Jesus Is My Lord",
+    album: "OpenGameArt Hip-Hop Gospel",
+    label: "Fluid Gospel Rap UMTV Edit",
+    year: "2026",
+    mood: "gospel",
+    duration: 113.953,
+    audio: "/assets/music/gospel-rap/Gichco%20-%20Jesus%20Is%20My%20Lord%20(Fluid%20Gospel%20Rap%20UMTV%20Edit).mp3",
+  },
+  {
     id: "doomed",
     artist: "ALEXANDER EHLERS",
     title: "Doomed",
@@ -89,6 +219,7 @@ export const TRACKS = [
     label: "OpenGameArt Rotation",
     year: "2026",
     mood: "dark",
+    duration: 151.248,
     audio: "/assets/music/Alexander%20Ehlers%20-%20Doomed.mp3",
   },
   {
@@ -197,15 +328,45 @@ export const BUMPERS = [
   { id: "want-your-clip", line1: "Adoraria ter seu clipe aqui", line2: "mas nao pode ^ ^" },
 ];
 
+export const SILENT_BUMPERS = [
+  {
+    id: "silent-wrong-door",
+    title: "UMTV INTERNAL SHORT",
+    text: "A porta estava aberta, mas ninguem tinha combinado com a porta.",
+    credit: "assembled from free digital material",
+    duration: 10,
+    video: "/assets/videos/fast/toy-loop.mp4",
+    audio: "/assets/music/nes_03-cheery.wav",
+  },
+  {
+    id: "silent-no-proof",
+    title: "PUBLIC SERVICE INTERRUPTION",
+    text: "Nao temos provas de que esse canal existe.",
+    credit: "approved transmission",
+    duration: 9,
+    video: "/assets/videos/fast/parade.mp4",
+    audio: "/assets/music/nes_03-blues.wav",
+  },
+  {
+    id: "silent-please-ignore",
+    title: "PLEASE IGNORE",
+    text: "Se voce achou normal, avise a equipe imediatamente.",
+    credit: "free resources / bad judgment",
+    duration: 11,
+    video: "/assets/videos/fast/cleopatra.mp4",
+    audio: "/assets/music/nes_07-simple.wav",
+  },
+];
+
 export const BLOCKS = [
   { hour: 0, name: "Late Signal", moods: ["late", "dark", "night"] },
   { hour: 1, name: "Late Signal", moods: ["late", "dark", "alt"] },
   { hour: 2, name: "Static Room", moods: ["night", "late", "dark"] },
   { hour: 3, name: "Static Room", moods: ["night", "late", "new"] },
   { hour: 4, name: "Deep Rotation", moods: ["late", "night", "morning"] },
-  { hour: 5, name: "Deep Rotation", moods: ["morning", "night", "alt"] },
-  { hour: 6, name: "Morning Underground", moods: ["morning", "day", "new"] },
-  { hour: 7, name: "Morning Underground", moods: ["morning", "alt", "day"] },
+  { hour: 5, name: "Gospel Signal", moods: ["gospel", "morning", "night"] },
+  { hour: 6, name: "Morning Gospel", moods: ["gospel", "morning", "day"] },
+  { hour: 7, name: "Morning Underground", moods: ["morning", "alt", "day", "gospel"] },
   { hour: 8, name: "Fresh Cuts", moods: ["new", "alt", "day"] },
   { hour: 9, name: "Fresh Cuts", moods: ["new", "garage", "day"] },
   { hour: 10, name: "Day Videos", moods: ["day", "alt", "new"] },
@@ -256,13 +417,17 @@ export function buildHourSlots(hour) {
     const shouldRunBumper = clipsSinceBumper >= BUMPER_AFTER_CLIPS && remaining > BUMPER_DURATION + 45;
 
     if (shouldRunBumper) {
-      const duration = Math.min(BUMPER_DURATION, remaining);
+      const silentBumper = bumperIndex === 0 && hour % 2 === 0
+        ? SILENT_BUMPERS[seededIndex(`${hour}-silent-bumper`, SILENT_BUMPERS.length)]
+        : null;
+      const bumper =
+        silentBumper ??
+        (bumperIndex === 1 && hour % 4 === 0
+          ? BUMPERS.find((item) => item.id === "want-your-clip")
+          : BUMPERS[seededIndex(`${hour}-${bumperIndex}`, BUMPERS.length)]);
+      const duration = Math.min(bumper.duration ?? BUMPER_DURATION, remaining);
       const start = cursor;
       cursor += duration;
-      const bumper =
-        bumperIndex === 1 && hour % 4 === 0
-          ? BUMPERS.find((item) => item.id === "want-your-clip")
-          : BUMPERS[seededIndex(`${hour}-${bumperIndex}`, BUMPERS.length)];
       slots.push({ type: "bumper", id: `${hour}-${slots.length}-${bumper.id}`, block, bumper, start, duration });
       bumperIndex += 1;
       clipsSinceBumper = 0;
